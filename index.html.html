@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>བོད་ཡིག་གི་མིང་གི་དབྱེ་བ་ངོས་འཛིན་བྱེད་པའི་མཐོང་རིས་ཅན་གྱི་ལག་ཆ།｜藏文词性标注工具</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Tibetan:wght@400;600&family=Noto+Serif+Tibetan:wght@400;600&display=swap');
+
+/* ================= 核心配色与变量 ================= */
+:root{
+  --bg: #F8F5EF;
+  --card: #FFFDF8;
+  --ink: #2A3B5A;
+  --muted: #6B7280;
+  --red: #9E2F2F;
+  --gold: #D4AF37;
+  --navy: #2A3B5A;
+  --line: #E8DFC9;
+  --shadow: 0 8px 24px rgba(42,59,90,0.06);
+  --shadow-strong: 0 16px 48px rgba(42,59,90,0.15);
+  --pattern-opacity: 0.04;
+}
+body.dark-mode {
+  --bg: #1A2233;
+  --card: #222C42;
+  --ink: #E8DFC9;
+  --muted: #9CA3AF;
+  --red: #D46A6A;
+  --gold: #D4AF37;
+  --navy: #4A6A9A;
+  --line: #33415C;
+  --shadow: 0 8px 24px rgba(0,0,0,0.3);
+  --pattern-opacity: 0.02;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans Tibetan","Noto Serif Tibetan","Microsoft Himalaya","Kailash",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:2.0;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+  opacity: var(--pattern-opacity);
+  background-image: url('data:image/svg+xml;utf8,<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><path d="M40 20 v40 M20 40 h40 M30 30 l20 20 M50 30 l-20 20" stroke="%232A3B5A" stroke-width="2" fill="none" stroke-linecap="round"/></svg>');
+  background-size: 120px 120px;
+  transition: opacity 0.3s;
+}
+body::after{
+  content:""; position:fixed; inset:8px; pointer-events:none; z-index:50;
+  border: 1px solid rgba(212,175,55,0.3);
+  border-radius: 4px;
+}
+
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.tibetan{font-family:"Noto Serif Tibetan","Noto Sans Tibetan",serif;line-height:2.1}
+
+/* ================= 导航与头部 ================= */
+.topbar{
+  position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  padding:14px 28px; background:rgba(248,245,239,0.95);
+  border-bottom:1px solid var(--line); backdrop-filter:blur(12px);
+  transition: background-color 0.3s;
+}
+body.dark-mode .topbar{ background:rgba(26,34,51,0.95); }
+
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{
+  width:44px;height:44px;border-radius:12px; display:grid;place-items:center;
+  border: 1px solid var(--gold); color:var(--navy);
+}
+body.dark-mode .brand-mark{ color:var(--gold); }
+.brand h1{font-size:18px;margin:0;letter-spacing:.02em; font-weight:600}
+.brand p{margin:0;color:var(--muted);font-size:12px}
+
+.nav-tools{display:flex;gap:10px;align-items:center}
+.icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line); background:var(--card); color:var(--muted);
+  cursor:pointer; transition: all 0.2s;
+}
+.icon-btn:hover{ color:var(--red); border-color:var(--red); }
+.icon-btn svg{ width:18px; height:18px; }
+.nav a{
+  padding:8px 14px;border-radius:999px;color:var(--ink);font-size:14px;font-weight:600;
+  border:1px solid transparent; transition:.18s;
+}
+.nav a:hover{ color:var(--red); }
+.nav a.rule-link{ color:var(--red); }
+
+/* ================= 主体布局 ================= */
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+
+.card{
+  position:relative; overflow:hidden; background:var(--card);
+  border:1px solid var(--line); border-radius:16px; padding:28px;
+  box-shadow:var(--shadow); margin-bottom:20px;
+}
+.card::before {
+  content: ""; position: absolute; inset: 6px;
+  border: 1px solid rgba(212,175,55,0.15); border-radius: 12px; pointer-events: none;
+}
+
+.hero-head{display:flex;justify-content:space-between;gap:24px;align-items:center;}
+.hero h2{margin:8px 0;font-size:24px;line-height:1.4}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.hero-ornament{
+  width:80px;height:80px;flex:0 0 auto;color:var(--gold);opacity:.8;
+  display:grid;place-items:center;
+}
+
+textarea{
+  width:100%; min-height:140px; margin-top:20px; padding:20px; resize:vertical;
+  border:1px solid var(--line); border-radius:12px; background:var(--bg);
+  color:var(--ink); outline:none;
+  font-family:"Noto Sans Tibetan",serif;
+  font-size:20px; line-height:2.2;
+  transition: border-color 0.2s;
+}
+textarea:focus{border-color:var(--gold);}
+
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center; gap:8px;padding:10px 24px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);color:var(--navy);
+  font-weight:600;font-size:14px;cursor:pointer;transition:.2s;
+}
+.btn small { font-weight: 400; font-family: "Noto Sans Tibetan", serif; opacity: 0.8; }
+.btn:hover{ border-color:var(--gold); box-shadow:0 0 12px rgba(212,175,55,0.2); transform:translateY(-1px); }
+.btn.primary{ background:var(--navy); color:#fff; border-color:var(--navy); }
+.btn.primary:hover{ background:#3A5075; }
+
+.samples{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:13px;margin-left:auto}
+.samples button{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;
+}
+.samples button:hover { border-color: var(--gold); }
+
+.summary{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch;margin:20px 0}
+.stat{
+  min-width:120px;padding:12px 16px;border-radius:12px;
+  background:var(--bg);border:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:center;
+}
+.stat strong{font-size:24px;color:var(--navy);line-height:1.2}
+body.dark-mode .stat strong { color: var(--gold); }
+.stat span{font-size:12px;color:var(--muted)}
+.stat.wide{flex:1;min-width:240px;display:block}
+
+.stat.wide .pos-badge {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  font-weight: bold;
+  margin-right: 8px;
+  margin-bottom: 6px;
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.result-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin-bottom:24px; position: relative;}
+.result-head::after {
+  content: ""; position: absolute; bottom: -12px; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, var(--line) 0%, var(--gold) 50%, var(--line) 100%);
+  opacity: 0.6;
+}
+.result-head h2{margin:0 0 4px;font-size:20px}
+.result-head p{margin:0;color:var(--muted);font-size:13px}
+
+.view-tabs{
+  display:flex;gap:4px;padding:4px;border-radius:8px;
+  background:var(--bg);border:1px solid var(--line);
+}
+.view-tabs button{
+  border:0;background:transparent;color:var(--muted);
+  padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;
+}
+.view-tabs button.active{background:var(--card);color:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,0.05); border: 1px solid var(--gold);}
+body.dark-mode .view-tabs button.active{ color: var(--gold); }
+
+.visual-area{min-height:160px}
+.sentence-block{margin-bottom:24px}
+.sentence-label{font-size:12px;color:var(--muted);margin-bottom:8px;letter-spacing:.04em}
+.token-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+
+.token-chip{
+  display:inline-flex;flex-direction:column;align-items:center;gap:6px;
+  min-width:70px;padding:10px 14px;border-radius: 16px 4px 16px 4px;
+  background:var(--pos-bg); border:1px solid rgba(158,47,47,0.15);
+  transition: all 0.2s; cursor: default;
+}
+.token-chip:hover {
+  border-color: var(--gold); box-shadow: 0 0 12px rgba(212,175,55,0.3);
+}
+.token-text{
+  font-family:"Noto Sans Tibetan",serif;
+  font-size:22px;line-height:2;color:var(--ink);white-space:nowrap;
+}
+.pos-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:2px 10px;border-radius:4px;
+  background:var(--pos-color);color:#fff;
+  font-size:11px;line-height:1.6;font-weight:600;white-space:nowrap;
+  position: relative;
+}
+.pos-badge::before, .pos-badge::after {
+  content: "❖"; font-size: 8px; opacity: 0.6; margin: 0 4px;
+}
+
+.pos-n{--pos-color:#4A6A9A;--pos-bg:#EEF2F6}
+.pos-v{--pos-color:#9E2F2F;--pos-bg:#F7ECEC}
+.pos-a{--pos-color:#B8860B;--pos-bg:#F9F3E6}
+.pos-r{--pos-color:#3E7C6A;--pos-bg:#EAF3F0}
+.pos-m{--pos-color:#6B5B95;--pos-bg:#F1EEF7}
+.pos-q{--pos-color:#2F7C7C;--pos-bg:#EAF4F4}
+.pos-c{--pos-color:#A15C2B;--pos-bg:#F8F1EB}
+.pos-u{--pos-color:#5F6B7A;--pos-bg:#F0F2F5}
+.pos-p{--pos-color:#7A7A7A;--pos-bg:#F4F4F4}
+.pos-fw{--pos-color:#7B5E3B;--pos-bg:#F5EFE8}
+.pos-o{--pos-color:#A34D6F;--pos-bg:#F9EFF2}
+.pos-nv{--pos-color:#2E6F8E;--pos-bg:#EAF3F7}
+.pos-d{--pos-color:#5A7D46;--pos-bg:#F0F5EC}
+.pos-z{--pos-color:#704A8A;--pos-bg:#F5F0F7}
+.pos-e{--pos-color:#C05621;--pos-bg:#FBF2EC}
+
+body.dark-mode .pos-n { background: #2A3B5A; }
+body.dark-mode .pos-v { background: #4A2020; }
+body.dark-mode .pos-a { background: #4A3B10; }
+body.dark-mode .pos-r { background: #1D3B31; }
+body.dark-mode .pos-d { background: #2D3B26; }
+body.dark-mode .pos-u { background: #333A45; }
+body.dark-mode .token-chip { border-color: rgba(255,255,255,0.1); }
+
+.flow-wrap{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:18px 4px 24px}
+.flow-node{min-width:112px;padding:16px;border-radius:12px;background:var(--pos-bg);border:1px solid rgba(0,0,0,0.05);display:flex;flex-direction:column;gap:8px;align-items:center;}
+.flow-text{font-family:"Noto Sans Tibetan",serif;font-size:20px;line-height:2;}
+.flow-arrow{display:flex;align-items:center;color:var(--gold);padding:0 10px;font-size:20px;}
+.hierarchy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.hier-card{padding:16px;border-radius:12px;background:var(--pos-bg);}
+.hier-head{display:flex;justify-content:space-between;margin-bottom:12px;font-weight:600;}
+.hier-tokens{display:flex;flex-wrap:wrap;gap:8px}
+.mini-token{background:var(--card);border-radius:6px;padding:4px 10px;font-family:"Noto Sans Tibetan",serif;font-size:16px;}
+.pyramid-wrap{display:flex;flex-direction:column;align-items:center;padding:20px 0;}
+.pyramid{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.pyramid-layer{clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);background:var(--pos-bg);color:var(--pos-color);display:flex;justify-content:space-between;min-height:48px;padding:12px 24px;font-weight:700;}
+
+.details{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+.details summary{cursor:pointer;color:var(--navy);font-weight:600; font-size: 14px;}
+body.dark-mode .details summary { color: var(--gold); }
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--bg);color:var(--navy);font-weight:600;white-space:nowrap}
+body.dark-mode th { color: var(--gold); }
+tr:last-child td{border-bottom:0}
+
+.empty{padding:40px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center;}
+
+#toast {position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px);background: var(--card); color: var(--ink); padding: 12px 24px; border-radius: 8px;box-shadow: var(--shadow-strong); border: 1px solid var(--gold);font-weight: 600; font-size: 14px; z-index: 1000;opacity: 0; pointer-events: none; transition: all 0.3s;display: flex; align-items: center; gap: 8px;}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast::before { content: "❖"; color: var(--red); }
+
+.pwd-modal{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center}
+.pwd-modal.open{display:flex}
+.pwd-mask{position:absolute;inset:0;background:rgba(42,59,90,0.6);backdrop-filter:blur(4px)}
+.pwd-card{position:relative;width:min(400px,calc(100vw - 40px));background:var(--card);border-radius:16px;border:1px solid var(--red);box-shadow:var(--shadow-strong); padding:28px;}
+.pwd-icon{width:44px;height:44px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;margin-bottom:16px;}
+.pwd-input{width:100%;padding:12px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:15px;color:var(--ink);outline:none;}
+
+.rule-modal{position:fixed;inset:0;z-index:600;display:none;align-items:center;justify-content:center}
+.rule-modal.open{display:flex}
+.rule-modal-mask{position:absolute;inset:0;background:rgba(42,59,90,0.6);backdrop-filter:blur(4px)}
+.rule-modal-panel{position:relative;max-width:1080px;width:100%;margin:20px;max-height:calc(100vh - 40px);background:var(--card);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--gold);}
+.rule-layout{display:flex;flex:1;overflow:hidden}
+.rule-side{width:220px;padding:16px;border-right:1px solid var(--line);background:var(--bg);overflow-y:auto;flex-shrink:0;}
+.rule-side button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:8px;margin-bottom:6px;border:none;background:transparent;color:var(--ink);font-size:14px;cursor:pointer;}
+.rule-side button.active{background:var(--card);color:var(--red);font-weight:600;border-left:3px solid var(--red);}
+.rule-body{padding:24px;overflow-y:auto;flex:1;}
+.rule-section{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:16px;}
+.rule-section h3{margin:0 0 8px;}
+.rule-section ul{padding-left:20px;list-style-type:none;margin:0;}
+.rule-section li{position:relative;padding-left:2px;line-height:1.9;}
+.rule-section li::before{content:"•";color:var(--red);position:absolute;left:-14px;font-weight:bold;}
+.rule-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px dashed var(--line);}
+
+.learn-modal { position:fixed; inset:0; z-index:400; display:none; align-items:center; justify-content:center; }
+.learn-modal.open { display:flex; }
+.learn-mask { position:absolute; inset:0; background:rgba(42,59,90,0.7); backdrop-filter:blur(6px); }
+.learn-panel { position:relative; width:min(1100px, calc(100vw - 40px)); height:calc(100vh - 80px); background:var(--card); border-radius:16px; display:flex; flex-direction:column; border:1px solid var(--gold); box-shadow:var(--shadow-strong); overflow:hidden; }
+.learn-header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--line); background:var(--bg); flex-wrap:wrap; gap:10px; }
+.learn-tabs { display:flex; gap:10px; }
+.learn-tabs button { padding:8px 20px; border-radius:8px; font-size:14px; font-weight:600; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; transition:all 0.2s; }
+.learn-tabs button.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+.learn-body { flex:1; overflow-y:auto; padding:24px; }
+.know-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px; }
+.know-card { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:16px; transition:transform 0.2s, box-shadow 0.2s; }
+.know-card:hover { transform:translateY(-2px); box-shadow:var(--shadow); border-color:var(--gold); }
+.know-head { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px dashed var(--line); padding-bottom:8px; margin-bottom:12px; }
+.know-title-tib { font-family:"Noto Serif Tibetan", serif; font-size:18px; color:var(--red); line-height: 1.4; }
+.know-title-cn { font-size:14px; color:var(--navy); font-weight:600; white-space: nowrap; margin-left: 10px; }
+.know-items { display:flex; flex-wrap:wrap; gap:8px; }
+.know-items span { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:4px 10px; font-family:"Noto Serif Tibetan", serif; font-size:15px; color:var(--ink); }
+
+.quiz-container { max-width:650px; margin:0 auto; }
+.quiz-question { text-align:center; margin-bottom:32px; }
+.quiz-question .q-tib { font-family:"Noto Serif Tibetan", serif; font-size:28px; color:var(--red); line-height: 1.6; }
+.quiz-options { display:flex; flex-direction:column; gap:12px; }
+.quiz-opt { background:var(--bg); border:1.5px solid var(--line); border-radius:12px; padding:16px; font-size:16px; cursor:pointer; text-align:left; display:flex; align-items:center; gap:12px; transition:all 0.2s; }
+.quiz-opt:hover { border-color:var(--gold); background:var(--card); }
+.quiz-opt.correct { border-color:#2e7d32; background:#e8f5e9; }
+.quiz-opt.wrong { border-color:var(--red); background:#fce8e8; }
+.quiz-opt .opt-key { width:28px; height:28px; border-radius:50%; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-weight:bold; color:var(--muted); flex-shrink: 0; }
+.quiz-opt.correct .opt-key { background:#2e7d32; color:#fff; border-color:#2e7d32; }
+.quiz-opt.wrong .opt-key { background:var(--red); color:#fff; border-color:var(--red); }
+.quiz-feedback { text-align:center; margin-top:24px; font-weight:bold; font-size:18px; min-height:28px; }
+.quiz-feedback.success { color:#2e7d32; }
+.quiz-feedback.error { color:var(--red); }
+.quiz-footer { display:flex; justify-content:center; margin-top:24px; }
+
+.know-edit-list{display:flex;flex-direction:column;gap:12px}
+.know-edit-row{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;transition:border-color .2s}
+.know-edit-row:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+.know-edit-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.know-edit-num{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:0 0 auto}
+.know-edit-row .k-tib{flex:1;min-width:180px;width:auto;padding:8px 12px;font-size:15px;background:var(--card)}
+.know-edit-row .k-cn{width:150px;flex:0 0 auto;padding:8px 12px;font-size:14px;background:var(--card)}
+.know-edit-row .k-items{width:100%;min-height:76px;margin-top:8px;padding:10px 12px;font-size:15px;line-height:1.9;resize:vertical;background:var(--card)}
+
+@media (max-width:760px){
+  .topbar{flex-direction:column;align-items:flex-start;padding:16px;}
+  .nav-tools{width:100%;justify-content:flex-end; flex-wrap: wrap;}
+  .hero-ornament{display:none;}
+  .result-head{flex-direction:column;align-items:flex-start;}
+  .rule-layout{flex-direction:column;}
+  .rule-side{width:100%;display:flex;overflow-x:auto;flex-wrap:nowrap;}
+  .rule-side button{white-space:nowrap;width:auto;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 16h16v16h-16z" /><path d="M16 16l16 16M32 16L16 32" /><path d="M10 24h6M32 24h6M24 10v6M24 32v6" />
+      </svg>
+    </div>
+    <div>
+      <h1>བོད་ཡིག་གི་མིང་གི་དབྱེ་བ་ངོས་འཛིན་བྱེད་པའི་མཐོང་རིས་ཅན་གྱི་ལག་ཆ།</h1>
+      <p>藏文词性标注可视化工具</p>
+    </div>
+  </div>
+  
+  <div class="nav-tools">
+    <button class="icon-btn" id="openLearn" title="学习知识总汇 (ཤེས་བྱའི་རྣམ་གྲངས)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </button>
+    <button class="icon-btn" id="patternToggle" title="开启/关闭背景暗纹">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </button>
+    <button class="icon-btn" id="themeToggle" title="切换暗色模式">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <nav class="nav"><a href="#" class="rule-link" id="openRules">规则管理</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="card hero">
+    <div class="hero-head">
+      <div>
+        <h2>输入藏文，开始分词与标注</h2>
+        <p>标注单位是词，་ 只在词内保留。支持基于词义的智能词性推断。</p>
+      </div>
+      <div class="hero-ornament" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M32 14c-4 0-8 2-8 6h16c0-4-4-6-8-6z"/><path d="M24 20v6c0 6-6 10-6 18 0 8 6 14 14 14s14-6 14-14c0-8-6-12-6-18v-6"/><path d="M32 14V8"/><circle cx="32" cy="8" r="2"/></svg>
+      </div>
+    </div>
+
+    <textarea id="inputText" spellcheck="false" placeholder="请输入藏文文本..."></textarea>
+
+    <div class="toolbar">
+      <button class="btn primary" id="submitBtn">
+        提交标注 <small>ཞུ་སྦྱོར</small>
+      </button>
+      <button class="btn" id="clearBtn">
+        清空 <small>སྟོང་བཟོ</small>
+      </button>
+      
+      <div class="samples">
+        <span>示例：</span>
+        <button data-sample="གྱི་ལིང་དང་མང་པོ་རིགས་སློབ་མ་ཡི་གེ་བཅས་སོ།">规则测试</button>
+        <button data-sample="དཀར་གསུམ་ནི། ཞོ་དང་འོ་མ། མར་བཅས་སོ།">知识总汇示例</button>
+        <button data-sample="རིག་གནས་ཆེ་བ་ལྔ་ནི་བཟོ་རིག་པ་དང་། སྒྲ་རིག་པ། ནང་དོན་རིག་པ། ཚད་མ་རིག་པ། གསོ་བ་རིག་པ་བཅས་ཡིན།">大五明示例</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary" id="summary"></section>
+
+  <section class="card result-card">
+    <div class="result-head">
+      <div>
+        <h2>标注结果</h2>
+        <p>每个词块展示词性与依据。支持多种视图切换。</p>
+      </div>
+      <div class="view-tabs" id="viewTabs">
+        <button data-view="list" class="active">列表</button>
+        <button data-view="flow">流程</button>
+        <button data-view="hierarchy">层次</button>
+        <button data-view="pyramid">棱锥</button>
+      </div>
+    </div>
+    <div id="visualArea" class="visual-area"></div>
+    <details class="details">
+      <summary>查看逐词标注明细表</summary>
+      <div id="tableArea"></div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <span>བོད་ཡིག་གི་མིང་གི་དབྱེ་བ་ངོས་འཛིན་བྱེད་པའི་མཐོང་རིས་ཅན་གྱི་ལག་ཆ། 课程原型</span>
+  <span>现代简约 · 轻量藏文化元素 · 学术工具风</span>
+</footer>
+
+<div id="toast">操作成功</div>
+
+<div class="pwd-modal" id="pwdModal">
+  <div class="pwd-mask" id="pwdMask"></div>
+  <div class="pwd-card">
+    <div class="pwd-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h3>管理端访问验证</h3>
+    <p id="pwdHint">请输入访问密码。</p>
+    <input type="password" id="pwdInput" class="pwd-input" placeholder="请输入密码" autocomplete="off" />
+    <div id="pwdError" style="min-height:20px;margin-top:8px;color:var(--red);font-size:12px;"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button class="btn" id="pwdCancel" style="padding:6px 16px;">取消</button>
+      <button class="btn primary" id="pwdSubmit" style="padding:6px 16px;">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="rule-modal" id="ruleModal">
+  <div class="rule-modal-mask" id="ruleModalMask"></div>
+  <div class="rule-modal-panel">
+    <div style="display:flex;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);">
+      <h2 style="margin:0;font-size:18px;">管理端 · 词性标注规则全集</h2>
+      <button class="btn" id="ruleModalClose" style="padding:6px 12px;font-size:12px;">✕ 关闭</button>
+    </div>
+    <div class="rule-layout">
+      <aside class="rule-side" id="ruleSide"></aside>
+      <div class="rule-body" id="ruleBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="learn-modal" id="learnModal">
+  <div class="learn-mask" id="learnMask"></div>
+  <div class="learn-panel">
+    <div class="learn-header">
+      <h2 style="margin:0;font-size:18px;color:var(--navy);">《ཤེས་བྱའི་རྣམ་གྲངས》 知识总汇 · 学习法</h2>
+      <div class="learn-tabs" id="learnTabs">
+        <button data-tab="study" class="active">📖 分类查阅</button>
+        <button data-tab="quiz">✍️ 测验默写</button>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" id="btnEditKnow" style="padding:6px 12px;font-size:12px; border-color:var(--gold); color:var(--red);">✏️ 修改/添加内容</button>
+        <button class="btn" id="learnClose" style="padding:6px 12px;font-size:12px;">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="learn-body" id="learnBody"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   一、全局状态与常量
+   ========================================================= */
+const ADMIN_PASSWORD = "tibetan2025";
+let lastResult = null;
+let currentView = "list";
+let ruleUnlocked = false;
+
+let learnTab = 'study';
+let quizState = { current: null, answered: false, score: 0, total: 0 };
+
+/* =========================================================
+   二、本地存储与数据规范化
+   ========================================================= */
+const LS_KEYS = {
+  know: "tibetan_know_data_v1",
+  rules: "tibetan_rules_v2"
+};
+
+function loadStored(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) { return null; }
+}
+function saveStored(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
+}
+
+function normalizeKnowData(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr
+    .filter(x => x && typeof x === "object" && Array.isArray(x.items) && x.items.length)
+    .map((x, i) => ({
+      id: Number.isFinite(x.id) ? x.id : i + 1,
+      tib: String(x.tib || "").trim(),
+      cn: String(x.cn || "").trim(),
+      items: x.items.map(v => String(v))
+    }))
+    .filter(x => x.tib || x.cn || x.items.length > 0);
+}
+
+function normalizeSection(sec) {
+  if (!sec || typeof sec !== "object") return null;
+  const title = String(sec.title || "").trim();
+  const items = Array.isArray(sec.items) ? sec.items.map(v => String(v)).filter(Boolean) : [];
+  if (!title && !items.length) return null;
+  return { title: title || "未命名规则", items };
+}
+
+/* =========================================================
+   三、知识总汇数据集
+   ========================================================= */
+const DEFAULT_SHES_BYA = [
+  { id: 1, tib: "དབང་པོ་ལྔ", cn: "五根", items: ["མིག་", "རྣ་བ་", "སྣ་", "ལྕེ་", "ལུས་"] },
+  { id: 2, tib: "གཟའ་བདུན", cn: "七曜", items: ["གཟའ་ཉི་མ་", "གཟའ་ཟླ་བ་", "གཟའ་མིག་དམར་", "གཟའ་ལྷག་པ་", "གཟའ་ཕུར་བུ་", "གཟའ་པ་སངས་", "གཟའ་སྤེན་པ་"] },
+  { id: 3, tib: "དུས་ཚིགས་བཞི", cn: "四季", items: ["དཔྱིད་", "དབྱར་", "སྟོན་", "དགུན་"] },
+  { id: 4, tib: "ཕྱོགས་བཞི", cn: "四方", items: ["ཤར་", "ལྷོ་", "ནུབ་", "བྱང་"] },
+  { id: 5, tib: "འབྱུང་བ་བཞི", cn: "四大", items: ["ས་", "ཆུ་", "མེ་", "རླུང་"] },
+  { id: 6, tib: "ཁ་དོག་བཞི", cn: "四色", items: ["སྔོ་", "སེར་", "དམར་", "དཀར་"] },
+  { id: 7, tib: "དོན་ལྔ", cn: "五脏", items: ["སྙིང་", "གློ་བ་", "མཆིན་པ་", "མཆེར་པ་", "མཁལ་མ་"] },
+  { id: 8, tib: "སྣོད་དྲུག", cn: "六腑", items: ["ཕོ་བ་", "རྒྱུ་མ་", "ལོང་ག་", "མཁྲིས་པ་", "གླང་བ་", "བསམ་སེའུ་"] },
+  { id: 9, tib: "ཉིན་མཚན་ཐུན་དྲུག", cn: "昼夜六时", items: ["ཉ་དྲོ་", "ཉི་གུང་", "ཕྱི་དྲོ་", "སྲོད་", "ནམ་གུང་", "ཐོ་རངས་"] },
+  { id: 10, tib: "འདོད་ཡོན་ལྔ", cn: "五欲", items: ["གཟུགས་", "སྒྲ་", "དྲི་", "རོ་", "རེག་བྱ་"] },
+  { id: 11, tib: "སྒོ་གསུམ", cn: "三门", items: ["ལུས་", "ངག་", "ཡིད་"] },
+  { id: 12, tib: "རིན་ཆེན་སྣ་ལྔ", cn: "五宝", items: ["གསེར་", "དངུལ་", "གཡུ་", "བྱུ་རུ་", "མུ་ཏིག་"] },
+  { id: 13, tib: "མཆོད་ཆེན་བཞི", cn: "四大供", items: ["ཡར་འབྲོག་གཡུ་མཆོད་", "མ་ཕམ་གཡུ་མཆོད་", "གནམ་མཚོ་ཕྱུག་མོ་མཆོད་", "ཕྱི་ཤོར་རྒྱལ་མོ་"] },
+  { id: 14, tib: "ཁ་འབབ་རྣམ་བཞི", cn: "四河", items: ["ཤེལ་གེ་ཁ་འབབ་", "གླང་ཆེན་ཁ་འབབ་", "མ་བྱ་ཁ་འབབ་", "རྟ་མཆོག་ཁ་འབབ་"] },
+  { id: 15, tib: "རྟོ་དྲུག", cn: "六味", items: ["མངར་བ་", "སླུར་བ་", "ཁ་བ་", "བཙའ་བ་", "ཚ་བ་", "ལན་ཚྭ་བ་"] },
+  { id: 16, tib: "བཟང་དྲུག", cn: "六妙药", items: ["ཇ་དང་ཞིང་གི་བཟང་པོ་", "ཆུ་གང་ལྗོངས་བའི་བཟང་པོ་", "གུར་ཀུམ་མཆེན་པའི་བཟང་པོ་", "ལི་ཤི་སྲོག་རྩེའི་བཟང་པོ་", "སུག་སྨེལ་མཁལ་མའི་བཟང་པོ་", "ཀ་ཤི་ལ་མཚུར་པའི་བཟང་པོ་"] },
+  { id: 17, tib: "ས་སྣ་ལྔ", cn: "五土", items: ["ས་དཀར་", "ས་སེར་", "ས་དམར་", "ས་ལྗང་", "ས་སྔོན་"] },
+  { id: 18, tib: "ས་བོན་ལྔ", cn: "五种子", items: ["རྩ་བའི་ས་བོན་", "སྙིང་པོའི་ས་བོན་", "ཐོག་གུའི་ས་བོན་", "འདབས་པའི་ས་བོན་", "སྤོ་བོན་གྱི་ས་བོན་"] },
+  { id: 19, tib: "ཚེ་རིང་རྣམ་དྲུག", cn: "六长寿", items: ["བྲག་ཚེ་རིང་", "ཆུ་ཚེ་རིང་", "ཤིང་ཚེ་རིང་", "མི་ཚེ་རིང་", "བྱ་ཚེ་རིང་", "རི་དྭགས་ཚེ་རིང་"] },
+  { id: 20, tib: "དཀོན་མཆོག་གསུམ", cn: "三宝", items: ["སངས་རྒྱས་", "ཆོས་", "དགེ་འདུན་"] },
+  { id: 21, tib: "མཁས་པའི་བྱ་བ་གསུམ", cn: "智者三事", items: ["འཆད་", "རྩོད་", "རྩོམ་"] },
+  { id: 22, tib: "བོད་ཀྱི་ཆོས་ཁ་གསུམ", cn: "藏地三区", items: ["མདོ་སྟོད་མིའི་ཆོས་ཁ་", "དབུས་གཙང་ཆོས་ཀྱི་ཆོས་ཁ་", "མདོ་སྨད་རྟའི་ཆོས་ཁ་"] },
+  { id: 23, tib: "རྩོམ་ལུས་གསུམ", cn: "三种体裁", items: ["ཚིགས་བཅད་", "ཚིགས་ལྷུག་", "བཅད་ལྷུག་སྤེལ་མ་"] },
+  { id: 24, tib: "དུག་གསུམ", cn: "三毒", items: ["འདོད་ཆགས་", "ཞེ་སྡང་", "གཏི་མུག་"] },
+  { id: 25, tib: "མངར་གསུམ", cn: "三甜", items: ["ཀ་ར་", "བུ་རམ་", "སྦྲང་རྩི་"] },
+  { id: 26, tib: "དཀར་གསུམ", cn: "三白", items: ["ཞོ་", "འོ་མ་", "མར་"] },
+  { id: 27, tib: "དུས་གསུམ", cn: "三时", items: ["མའོངས་", "ད་ལྟ་", "འདས་པ་"] },
+  { id: 28, tib: "སྐུ་གསུང་ཐུགས་རྟེན་གསུམ", cn: "三所依", items: ["སངས་རྒྱས་ཀྱི་སྐུ་འདྲ་", "གསུང་རབ་ཀྱི་གླེགས་བམ་", "མཆོད་རྟེན་"] },
+  { id: 29, tib: "དུས་བཞི", cn: "四季(时)", items: ["དབྱར་ཁ་", "སྟོན་ཁ་", "དགུན་ཁ་", "དཔྱིད་ཀ་"] },
+  { id: 30, tib: "རྒྱུད་བཞི", cn: "四续", items: ["རྒྱུད་", "བཤད་རྒྱུད་", "མན་ངག་རྒྱུད་", "ཕྱི་མ་རྒྱུད་"] },
+  { id: 31, tib: "མཐུན་པ་སྤུན་བཞི", cn: "四和合", items: ["གླང་ཆེན་", "སྤྲེའུ་", "རི་བོང་", "བྱ་སྲེག་པ་"] },
+  { id: 32, tib: "གླིང་བཞི", cn: "四大洲", items: ["ཤར་ལུས་འཕགས་གླིང་", "ནུབ་བ་ལང་སྤྱོད་", "བྱང་སྒྲ་མི་སྙན་", "ལྷོ་འཛམ་བུ་གླིང་"] },
+  { id: 33, tib: "རྒྱ་མཚོ་ཆེན་པོ་བཞི", cn: "四大海", items: ["ཤར་དབྱི་རྒྱ་མཚོ་", "ལྷོ་ཇི་དྲ་རྒྱ་མཚོ་", "ནུབ་རྒྱ་མཚོ་", "བྱང་འཁྱིལ་རོ་མ་རྒྱ་མཚོ་"] },
+  { id: 34, tib: "གསར་གཏོད་ཆེན་པོ་བཞི", cn: "四大发明", items: ["མེ་ཚལ་", "ཤོག་བུ་ལག་རྩལ་", "ཡིག་སྒྲིག་པར་འདེབས་", "ཕྱོགས་སྟོན་འཁོར་ལོ་"] },
+  { id: 35, tib: "བོད་ཀྱི་ཡིག་མཁན་གཅེས་ནོར་བཞི", cn: "藏纸四宝", items: ["བོད་ཤོག་", "བོད་སྡུག་", "སྣག་ཚ་", "སྣག་བུམ་"] },
+  { id: 36, tib: "དེང་རབས་ཆས་བཞི", cn: "现代四机", items: ["དམག་དོན་", "ཚན་རིག་", "ཞིང་ལས་", "བཟོ་གྲྭ་"] },
+  { id: 37, tib: "ཁ་འབབ་བཞི", cn: "四河(图9)", items: ["མ་བྱ་ཁ་འབབ་", "རྟ་མཆོག་ཁ་འབབ་", "གླང་ཆེན་ཁ་འབབ་", "ཤེལ་གེ་ཁ་འབབ་"] },
+  { id: 38, tib: "མཛའ་བ་ལྔ", cn: "五亲", items: ["མཛའ་བོ་", "མཛའ་མོ་", "གོང་མཛའ་", "བུ་མོ་", "བུ་ཚ་"] },
+  { id: 39, tib: "རིག་གནས་ཆེ་བ་ལྔ", cn: "大五明", items: ["བཟོ་རིག་པ་", "སྒྲ་རིག་པ་", "ནང་དོན་རིག་པ་", "ཚད་མ་རིག་པ་", "གསོ་བ་རིག་པ་"] },
+  { id: 40, tib: "རིག་གནས་ཆུང་བ་ལྔ", cn: "小五明", items: ["སྙན་ངག་", "མངོན་བརྗོད་", "སྒྲ་སྒྲིག་", "སྐར་རྩིས་", "སྡེབ་སྦྱོར་"] }
+];
+
+let DATA_SHES_BYA = JSON.parse(JSON.stringify(DEFAULT_SHES_BYA));
+(function loadKnowData() {
+  const stored = loadStored(LS_KEYS.know);
+  if (Array.isArray(stored) && stored.length) {
+    const normalized = normalizeKnowData(stored);
+    if (normalized.length) DATA_SHES_BYA = normalized;
+  }
+})();
+
+/* =========================================================
+   四、词性标签与大字典
+   ========================================================= */
+const POS_LABELS = {
+  n:"名词", v:"动词", a:"形容词", r:"代词", m:"数词/数量词",
+  q:"量词", c:"连词", u:"助词", p:"标点", fw:"外来词",
+  o:"拟声词", nv:"动名词", d:"副词", z:"状态词", e:"感叹词"
+};
+
+const LEXICON = {
+  "སྐུ":"n","ལུས":"n","ཚེ":"n","ནད":"n","བཀྲ":"n","ཤིས":"n","བཟོ":"n","སྐྲུན":"n",
+  "ལས":"n","བྱ":"n","འབྲི":"n","དེབ":"n","མི":"n","མོ":"n","ཚོ":"n","བུ":"n",
+  "སངས":"n","རྒྱས":"n","ཆོས":"n","དགེ":"n","འདུན":"n","ལྷ":"n","དུས":"n","རབས":"n",
+  "ཉིན":"n","མཚན":"n","ཟླ":"n","བ":"n","ལོ":"n","རྒྱ":"n","གར":"n","ཡུལ":"n","དགའ":"n",
+  "ལྡན":"n","ས":"n","ཆུ":"n","ཞིང":"n","རི":"n","ནགས":"n","ཤིང":"n","མེ":"n","རླུང":"n",
+  "གཤིས":"n", "ཆུང":"a", "སློབ":"v", "མ":"n", "ཁྱིམ":"n", "ཚང":"n", "རིགས":"n",
+  "ང":"r","དེ":"r","འདི":"r","ཁོ":"r","ཁོང":"r","ཅི":"r","སུ":"r","གང":"r",
+  "བདག":"r","ཉིད":"r","ཁྱོད":"r","ཁྱེད":"r","རང":"r","གཞན":"r","ཀུན":"r","ཕལ":"r",
+  "ཡིན":"v","རེད":"v","མིན":"v","མཆིས":"v","ཡོད":"v","མེད":"v","འདུག":"v",
+  "རྒྱུགས":"v","བལྟས":"v","ཉོན":"v","འབི":"v","འགྲོ":"v","བཤད":"v","ཀོག":"v",
+  "ལྟ":"v","ཟ":"v","འཐུང":"v","ཉལ":"v","ལང":"v","བྱེད":"v","འགྱུར":"v",
+  "ཆགས":"v","སྒྱུར":"v","ཐོན":"v","བྱུང":"v","གནས":"v","སོང":"v","དགའ":"v",
+  "སྡུག":"v","སྐྲག":"v","འདར":"v","ཡོང":"v","འཕུར":"v","བཟུང":"v","ཟོས":"v",
+  "ཤོག":"v","ཀློག":"v","གཞས":"v","གཏོང":"v","ཉོ":"v","འཚོང":"v","རྩེ":"v","འཛུམ":"v",
+  "བྲིས":"v", "བྲི":"v",
+  "དཀར":"a","རིང":"a","བདེ":"a","ལེགས":"a","མཛེས":"a","ཆེ":"a","བཟང":"a",
+  "ངན":"a","གསར":"a","རྙིང":"a","སྔོ":"a","དམར":"a","སེར":"a","ནག":"a","ཚ":"a",
+  "གྲང":"a","འཇམ":"a","སྲ":"a","མཐོ":"a","དམ":"a","ཐུང":"a","ཟབ":"a","གྲུ":"a",
+  "དང":"c","ཡང":"c","གལ":"c","སྲིད":"c","ཅི":"c","ན":"c","ཀྱང":"c","འོན":"c",
+  "གཅིག":"m","གཉིས":"m","གསུམ":"m","བཞི":"m","ལྔ":"m","དྲུག":"m","བདུན":"m","བརྒྱད":"m",
+  "དགུ":"m","བཅུ":"m","ཉི":"m","ཤུ":"m","བརྒྱ":"m","སྟོང":"m","འབུམ":"m",
+  "ཞིག":"m","ཤིག":"m",
+  "ཀྱི":"u","གྱི":"u","གི":"u","འི":"u","ཡི":"u","ཀྱིས":"u","གིས":"u","ལ":"u",
+  "ར":"u","ན":"u","ཏུ":"u","དུ":"u","སུ":"u","ནས":"u","ནི":"u","པ":"u",
+  "མཁན":"n","ཏེ":"u"
+};
+
+const KNOWN_WORDS = [
+  { syllables:["གྱི","ལིང"], pos:"n", note:"名词：极乐/洲" },
+  { syllables:["མང","པོ"], pos:"m", note:"数量词：许多" },
+  { syllables:["ཡི","གེ"], pos:"n", note:"名词：文字" },
+  { syllables:["སློབ","མ"], pos:"n", note:"名词：学生" },
+  { syllables:["དེ","རིང"], pos:"n", note:"时间名词：今天" },
+  { syllables:["ཁ","སང"], pos:"n", note:"时间名词：昨天" },
+  { syllables:["སང","ཉིན"], pos:"n", note:"时间名词：明天" },
+  { syllables:["སློབ","ཆུང"], pos:"n", note:"名词：小学" },
+  { syllables:["སློབ","གྲྭ"], pos:"n", note:"名词：学校" },
+  { syllables:["སློབ","ཕྲུག"], pos:"n", note:"名词：学生" },
+  { syllables:["གཤིས","བདག"], pos:"n", note:"名词：性格" },
+  { syllables:["ལས","ཁུངས"], pos:"n", note:"名词：机构" },
+  { syllables:["ཁྱིམ","ཚང"], pos:"n", note:"名词：家庭" },
+  { syllables:["སྐུ","ལུས"], pos:"n", note:"名词复合词" },
+  { syllables:["ཚེ","རིང"], pos:"n", note:"名词复合词" },
+  { syllables:["བཀྲ","ཤིས"], pos:"n", note:"名词复合词" },
+  { syllables:["བདེ","ལེགས"], pos:"n", note:"名词复合词" },
+  { syllables:["བཟོ","སྐྲུན"], pos:"n", note:"名词复合词" },
+  { syllables:["སངས","རྒྱས"], pos:"n", note:"名词" },
+  { syllables:["ཟླ","བ"], pos:"n", note:"名词" },
+  { syllables:["རྒྱ","གར"], pos:"n", note:"地名" },
+  { syllables:["ལྷ","ཡུལ"], pos:"n", note:"地名" },
+  { syllables:["དགའ","ལྡན"], pos:"n", note:"地名" },
+  { syllables:["ས","ཆུ"], pos:"n", note:"名词" },
+  { syllables:["ས","ཞིང"], pos:"n", note:"名词" },
+  { syllables:["དུས","རབས"], pos:"n", note:"时间名词" },
+  { syllables:["ཉིན","མཚན"], pos:"n", note:"时间名词" },
+  { syllables:["ཡིན","མིན"], pos:"v", note:"判断动词" },
+  { syllables:["མ","རེད"], pos:"v", note:"否定判断" },
+  { syllables:["རིང","བ"], pos:"a", note:"形容词" },
+  { syllables:["རིང","པ"], pos:"a", note:"形容词" },
+  { syllables:["ཧ","ཅང"], pos:"d", note:"程度副词：非常" },
+  { syllables:["ཤིན","ཏུ"], pos:"d", note:"程度副词：极其" },
+  { syllables:["རབ","ཏུ"], pos:"d", note:"程度副词：极为" },
+  { syllables:["ལྷག","པར","དུ"], pos:"d", note:"程度副词：特别是" },
+  { syllables:["ཅུང","ཟད"], pos:"d", note:"程度副词：稍微" },
+  { syllables:["རྩ","བ","ནས"], pos:"d", note:"程度副词：根本" },
+  { syllables:["གཏན","དུ"], pos:"d", note:"程度副词：绝对" },
+  { syllables:["གང","ལྟར"], pos:"d", note:"程度副词：无论如何" },
+  { syllables:["ཡང","ཡང"], pos:"d", note:"时间副词：经常" },
+  { syllables:["རེ","ཞིག"], pos:"d", note:"时间副词：暂时" },
+  { syllables:["དར","ཅིག"], pos:"d", note:"时间副词：刚刚" },
+  { syllables:["རྒྱུན","དུ"], pos:"d", note:"时间副词：经常" },
+  { syllables:["རྟག","དུ"], pos:"d", note:"时间副词：永久" },
+  { syllables:["མུ","མཐུད","དུ"], pos:"d", note:"时间副词：不断" },
+  { syllables:["རིམ","བཞིན","དུ"], pos:"d", note:"时间副词：逐渐" },
+  { syllables:["ཚང","མ"], pos:"d", note:"范围副词：全部" },
+  { syllables:["ཐམས","ཅད"], pos:"d", note:"范围副词：一切" },
+  { syllables:["ཡོངས","སུ"], pos:"d", note:"范围副词：完全" },
+  { syllables:["མཉམ","དུ"], pos:"d", note:"范围副词：共同" },
+  { syllables:["ཅིག","ཅར"], pos:"d", note:"方式副词：立刻" },
+  { syllables:["ལྷན","ཅིག"], pos:"d", note:"方式副词：一起" },
+  { syllables:["ངེས","པར","དུ"], pos:"d", note:"语气副词：一定" },
+  { syllables:["ནག","གྲོར","གྲོར"], pos:"z", note:"状态词：黑乎乎" },
+  { syllables:["ལྷམ","མེར","མེར"], pos:"z", note:"状态词：亮晶晶" },
+  { syllables:["འཇམ","ཐིང","ཐིང"], pos:"z", note:"状态词：软绵绵" },
+  { syllables:["སང","སང"], pos:"o", note:"拟声词" },
+  { syllables:["དི","རི","རི"], pos:"o", note:"拟声词" },
+  { syllables:["ཀེ","མ"], pos:"e", note:"感叹词：哎呀" },
+  { syllables:["ཨེ","མ","ཧོ"], pos:"e", note:"感叹词：哎呀" }
+];
+
+const CASE_PARTICLES = new Set(["ཀྱི","གྱི","གི","འི","ཡི","ཀྱིས","གིས","ས","ལ","ར","ན","ཏུ","དུ","སུ","ནས","ལས","ནི","པ"]);
+const CONJ = new Set(["དང","ཡང","གལ","སྲིད"]);
+const PRONOUNS = new Set(["ང","དེ","འདི","ཁོ","ཁོང","ཅི","སུ","གང","བདག","ཉིད","ཁྱོད","ཁྱེད","རང","གཞན","ཀུན"]);
+
+const SUFFIX_MAP = {
+  "པར":["པ","ར"], "བར":["བ","ར"], "པའི":["པ","འི"], "བའི":["བ","འི"], "མའི":["མ","འི"],
+  "པོས":["པོ","ས"], "བོས":["བོ","ས"], "མས":["མ","ས"], "པས":["པ","ས"], "བས":["བ","ས"]
+};
+const EXACT_SPLITS = {
+  "ངའི":{base:"ང", basePos:"r", particle:"འི"}, "ངས":{base:"ང", basePos:"r", particle:"ས"},
+  "དེའི":{base:"དེ", basePos:"r", particle:"འི"}, "དེས":{base:"དེ", basePos:"r", particle:"ས"},
+  "མིའི":{base:"མི", basePos:"n", particle:"འི"}, "མིས":{base:"མི", basePos:"n", particle:"ས"}
+};
+const SUFFIX_FORMS = new Set([...Object.keys(SUFFIX_MAP), ...Object.keys(EXACT_SPLITS), "མོའི","མོས","ཚོའི","ཚོས"]);
+const EXCLUDE_FROM_NOUN_MERGE = new Set([...SUFFIX_FORMS, "རང", "མཁན", "ཚོ"]);
+const PUNCT_CHARS = new Set('།༎༄༅༆༇༈༉༊༌.,!?;:()[]{}"\'“”‘’—…·'.split(''));
+
+/* =========================================================
+   五、NLP 引擎
+   ========================================================= */
+function guessPOS(s){
+  if (LEXICON[s]) return LEXICON[s];
+  if (CASE_PARTICLES.has(s)) return "u";
+  if (CONJ.has(s)) return "c";
+  if (PRONOUNS.has(s)) return "r";
+  if (s.endsWith("པ") || s.endsWith("པོ") || s.endsWith("མ") || s.endsWith("མོ")) return "n";
+  if (s.endsWith("བ") || s.endsWith("བོ") || s.endsWith("ས")) return "v";
+  return "n"; 
+}
+
+function isTibetanChar(ch){ return /[\u0F00-\u0FFF]/.test(ch); }
+function isDigitChar(ch){ return /[0-9༠-༩]/.test(ch); }
+function isCaseParticle(text){ return CASE_PARTICLES.has(text); }
+function posClass(pos){ return "pos-" + pos; }
+function posLabel(pos){ return POS_LABELS[pos] || pos; }
+function escapeHtml(str){ return String(str ?? "").replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s])); }
+
+function mergeKnownWords(tokens){
+  const result = [];
+  const sorted = KNOWN_WORDS.slice().sort((a, b) => b.syllables.length - a.syllables.length);
+  for (let i = 0; i < tokens.length; i++) {
+    let matched = null;
+    for (const comp of sorted) {
+      if (i + comp.syllables.length <= tokens.length) {
+        const ok = comp.syllables.every((s, j) => tokens[i + j].syllables.length === 1 && tokens[i + j].syllables[0] === s);
+        if (ok) { matched = comp; break; }
+      }
+    }
+    if (matched) {
+      result.push({ syllables: matched.syllables.slice(), pos: matched.pos, note: matched.note });
+      i += matched.syllables.length - 1;
+    } else {
+      result.push(tokens[i]);
+    }
+  }
+  return result;
+}
+
+function isPlainNounSyllable(tok){
+  return tok && tok.syllables.length === 1 && tok.pos === "n" && !EXCLUDE_FROM_NOUN_MERGE.has(tok.syllables[0]);
+}
+
+function mergeAdjacentNouns(tokens){
+  const result = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const cur = tokens[i], next = tokens[i + 1], afterNext = tokens[i + 2];
+    if (!isPlainNounSyllable(cur) || !isPlainNounSyllable(next)) { result.push(cur); continue; }
+
+    if (afterNext && isPlainNounSyllable(afterNext)) {
+      result.push({ syllables: [cur.syllables[0], next.syllables[0]], pos: "n", note: "连续名词合并(前两个)" });
+      i++;
+    } else {
+      if (next.syllables[0] === "ལས" && afterNext && !isPlainNounSyllable(afterNext)) {
+        result.push(cur);
+        continue;
+      }
+      result.push({ syllables: [cur.syllables[0], next.syllables[0]], pos: "n", note: "连续名词合并" });
+      i++;
+    }
+  }
+  return result;
+}
+
+function appendToPrev(out, prefix, note, upcomingParticle){
+  if (!out.length) {
+    out.push(prefix === "པ" || prefix === "ནི" ? { syllables:[prefix], pos:"u", note:"无前词格助词" } : { syllables:[prefix], pos:"n", note:"无前词兜底" });
+    return;
+  }
+  const prev = out[out.length - 1];
+  prev.syllables.push(prefix);
+  const joined = prev.syllables.join("་");
+  if (joined === "རིང་པ" || joined === "རིང་བ") { prev.pos = "a"; prev.note = "形容词"; }
+  else if (prev.pos === "u" && upcomingParticle && ["པ","པོ","བ","བོ"].includes(prefix)) { prev.pos = "n"; prev.note = "避免格助词+格助词，名词化"; }
+  else { prev.note = note || prev.note || "后缀并入，词性随前词"; }
+}
+
+function applyContextRules(tokens){
+  const out = [];
+  const pushTok = (tok) => {
+    if (tok.pos === "u" && out.length > 0 && out[out.length - 1].pos === "u") {
+      tok.pos = "n";
+      tok.note = "连续格助词，转为名词";
+    }
+    out.push(tok);
+  };
+
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i], text = tok.syllables.join("་"), next = tokens[i + 1], nextText = next ? next.syllables.join("་") : "";
+
+    if (tok.pos === "v" && next && next.pos === "n") {
+      pushTok({ syllables: [...tok.syllables, ...next.syllables], pos: "n", note: "动词+名词合并为名词" }); i++; continue;
+    }
+    if ((text === "བར" || text === "པར") && next && isCaseParticle(nextText)) { pushTok({ syllables:[text], pos:"n", note:"བར/པར 后接格助词，名词化" }); continue; }
+    if (EXACT_SPLITS[text]) { const e = EXACT_SPLITS[text]; pushTok({ syllables:[e.base], pos:e.basePos, note:"实词" }); pushTok({ syllables:[e.particle], pos:"u", note:"格助词" }); continue; }
+    
+    if (text === "ཚོའི" || text === "ཚོས") {
+      const particle = text.endsWith("འི") ? "འི" : "ས";
+      if (out.length && out[out.length-1].pos === "r") { out[out.length-1].syllables.push("ཚོ"); out[out.length-1].note="代词+ཚོ合并"; }
+      else { pushTok({ syllables:["ཚོ"], pos:"n", note:"ཚོ本为名词" }); }
+      pushTok({ syllables:[particle], pos:"u", note:"格助词" }); continue;
+    }
+    
+    if (text === "མོའི" || text === "མོས") {
+      const particle = text.endsWith("འི") ? "འི" : "ས";
+      if (out.length && out[out.length-1].pos === "n") { out[out.length-1].syllables.push("མོ"); out[out.length-1].note="名词+མོ合并"; }
+      else { pushTok({ syllables:["མོ"], pos:"r", note:"代词མོ" }); }
+      pushTok({ syllables:[particle], pos:"u", note:"格助词" }); continue;
+    }
+    
+    if (SUFFIX_MAP[text]) {
+      const [prefix, particle] = SUFFIX_MAP[text];
+      if (out.length) { appendToPrev(out, prefix, "后缀并入前词", particle); pushTok({ syllables:[particle], pos:"u", note:"格助词" }); }
+      else { pushTok({ syllables:[text], pos:"n", note:"兜底" }); }
+      continue;
+    }
+    if (["པ","པོ","བ","བོ"].includes(text)) { appendToPrev(out, text, "后缀并入前词"); continue; }
+    
+    if (text === "མཁན") {
+      const prev = out[out.length - 1];
+      if (prev && (prev.pos === "v" || prev.pos === "n")) { prev.syllables.push("མཁན"); prev.pos = "n"; prev.note = "动词/名词 + མཁན 合并为名词"; }
+      else { pushTok({ syllables:["མཁན"], pos:"n", note:"མཁན 单独名词" }); }
+      continue;
+    }
+    if (text === "རང") {
+      const prev = out[out.length - 1];
+      if (prev && prev.pos === "r") { prev.syllables.push("རང"); prev.pos = "r"; prev.note = "代词+རང"; }
+      else if (prev && prev.pos === "n") { prev.syllables.push("རང"); prev.pos = "n"; prev.note = "名词+རང"; }
+      else { pushTok({ syllables:["རང"], pos:"n", note:"名词" }); }
+      continue;
+    }
+    if (text === "ཚོ") {
+      if (out.length && out[out.length-1].pos === "r") { out[out.length-1].syllables.push("ཚོ"); out[out.length-1].pos="r"; out[out.length-1].note="代词+ཚོ"; }
+      else { pushTok({ syllables:["ཚོ"], pos:"n", note:"名词" }); }
+      continue;
+    }
+    if (text === "མོ") {
+      if (out.length && out[out.length-1].pos === "n") { out[out.length-1].syllables.push("མོ"); out[out.length-1].note="名词+མོ"; }
+      else { pushTok({ syllables:["མོ"], pos:"r", note:"代词" }); }
+      continue;
+    }
+    if (text === "ཞིང") {
+      const nextIsParticle = next && (isCaseParticle(nextText) || Boolean(SUFFIX_MAP[nextText]) || ["པ","པོ","བ","བོ"].includes(nextText));
+      pushTok(nextIsParticle ? { syllables:["ཞིང"], pos:"n", note:"后接助词，名词化" } : { syllables:["ཞིང"], pos:"u", note:"结构助词" });
+      continue;
+    }
+    if (text === "ལས") {
+      const prev = out[out.length - 1];
+      if (prev && prev.pos === "n" && prev.syllables.length > 1) { pushTok({ syllables:["ལས"], pos:"v", note:"前为合并名词，ལས作动词" }); }
+      else if (prev && ["n","r","nv"].includes(prev.pos)) { pushTok({ syllables:["ལས"], pos:"u", note:"从格助词" }); }
+      else { pushTok({ syllables:["ལས"], pos:"n", note:"名词(工作)" }); }
+      continue;
+    }
+    if (isCaseParticle(text) || text === "ཏེ") { pushTok({ syllables:[text], pos:"u", note:"格助词" }); continue; }
+    if (CONJ.has(text)) { pushTok({ syllables:[text], pos:"c", note:"连词" }); continue; }
+    
+    pushTok(tok);
+  }
+  return out;
+}
+
+function processTibetanChunk(chunk){
+  const syllables = chunk.split("་").filter(Boolean);
+  let tokens = syllables.map(s => ({ syllables:[s], pos: guessPOS(s), note: "" }));
+  tokens = mergeKnownWords(tokens);
+  tokens = mergeAdjacentNouns(tokens);
+  return applyContextRules(tokens);
+}
+
+function segmentText(text){
+  const raw = []; let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (PUNCT_CHARS.has(ch)) { raw.push({ type:"punct", text:ch, pos:"p" }); i++; continue; }
+    if (isDigitChar(ch)) { let s = ""; while (i < text.length && isDigitChar(text[i])) s += text[i++]; raw.push({ type:"number", text:s, pos:"m" }); continue; }
+    if (isTibetanChar(ch)) { let s = ""; while (i < text.length && isTibetanChar(text[i]) && !PUNCT_CHARS.has(text[i]) && !/\s/.test(text[i])) s += text[i++]; raw.push({ type:"tibetan", text:s }); continue; }
+    let s = ""; while (i < text.length && !/\s/.test(text[i]) && !isTibetanChar(text[i]) && !PUNCT_CHARS.has(text[i]) && !isDigitChar(text[i])) s += text[i++];
+    if (s) raw.push({ type:"foreign", text:s, pos:"fw" }); else { raw.push({ type:"foreign", text:ch, pos:"fw" }); i++; }
+  }
+  return raw;
+}
+
+function annotateText(text){
+  const raw = segmentText(text), tokens = [];
+  raw.forEach(seg => {
+    if (seg.type === "tibetan") tokens.push(...processTibetanChunk(seg.text));
+    else tokens.push({ syllables:[seg.text], pos: seg.pos, note: seg.type === "punct" ? "标点" : seg.type === "number" ? "数词" : "外来词" });
+  });
+  let sentence = 1;
+  tokens.forEach((t, idx) => {
+    t.text = t.syllables.join("་"); t.id = idx + 1; t.sentence = sentence;
+    if (t.text === "།" || t.text === "༎") sentence++;
+  });
+  const counts = {}; tokens.forEach(t => { counts[t.pos] = (counts[t.pos] || 0) + 1; });
+  return { tokens, stats: { total: tokens.length, counts, sentences: sentence, posCount: Object.keys(counts).length } };
+}
+
+/* =========================================================
+   六、渲染逻辑
+   ========================================================= */
+function tokenChip(tok){
+  return `<span class="token-chip ${posClass(tok.pos)}" title="${escapeHtml(tok.note || "规则判定")}">
+    <span class="token-text tibetan">${escapeHtml(tok.text)}</span>
+    <span class="pos-badge">${escapeHtml(tok.pos)} · ${escapeHtml(posLabel(tok.pos))}</span>
+  </span>`;
+}
+
+function renderList(tokens){
+  if (!tokens.length) return `<div class="empty">暂无结果</div>`;
+  const map = new Map(); tokens.forEach(t => { if (!map.has(t.sentence)) map.set(t.sentence, []); map.get(t.sentence).push(t); });
+  let html = "";
+  for (const [sent, arr] of map) {
+    html += `<div class="sentence-block"><div class="sentence-label">句子 ${sent}</div><div class="token-row">${arr.map(tokenChip).join("")}</div></div>`;
+  }
+  return html;
+}
+
+function renderFlow(tokens){
+  if (!tokens.length) return `<div class="empty">暂无结果</div>`;
+  return `<div class="flow-wrap">${tokens.map((t, i) => `
+    <div class="flow-node ${posClass(t.pos)}">
+      <div class="flow-text tibetan">${escapeHtml(t.text)}</div>
+      <div class="pos-badge">${escapeHtml(t.pos)}</div>
+    </div>${i < tokens.length - 1 ? `<div class="flow-arrow">→</div>` : ""}
+  `).join("")}</div>`;
+}
+
+function renderHierarchy(tokens){
+  if (!tokens.length) return `<div class="empty">暂无结果</div>`;
+  const groups = {}; tokens.forEach(t => { if (!groups[t.pos]) groups[t.pos] = []; groups[t.pos].push(t); });
+  return `<div class="hierarchy-grid">${Object.entries(groups).sort((a,b)=>b[1].length-a[1].length).map(([pos, arr]) => `
+    <div class="hier-card ${posClass(pos)}">
+      <div class="hier-head"><span class="pos-badge">${escapeHtml(pos)} · ${escapeHtml(posLabel(pos))}</span><strong>${arr.length}</strong></div>
+      <div class="hier-tokens">${arr.map(t => `<span class="mini-token tibetan">${escapeHtml(t.text)}</span>`).join("")}</div>
+    </div>
+  `).join("")}</div>`;
+}
+
+function renderPyramid(tokens){
+  if (!tokens.length) return `<div class="empty">暂无结果</div>`;
+  const groups = {}; tokens.forEach(t => { if (!groups[t.pos]) groups[t.pos] = []; groups[t.pos].push(t); });
+  const entries = Object.entries(groups).sort((a, b) => a[1].length - b[1].length);
+  const max = Math.max(...entries.map(e => e[1].length), 1);
+  return `<div class="pyramid-wrap"><div class="pyramid">
+    ${entries.map(([pos, arr]) => `
+      <div class="pyramid-layer ${posClass(pos)}" style="width:${38 + (arr.length / max) * 58}%">
+        <span>${escapeHtml(pos)} · ${escapeHtml(posLabel(pos))}</span><strong>${arr.length}</strong>
+      </div>`).join("")}
+  </div><p class="hint" style="color:var(--muted);font-size:12px;margin-top:8px;">按词性出现频次排列</p></div>`;
+}
+
+function renderTable(tokens){
+  if (!tokens.length) return `<div class="empty">暂无结果</div>`;
+  return `<div class="table-wrap"><table><thead><tr><th>#</th><th>分词单位</th><th>词性</th><th>说明</th></tr></thead><tbody>
+    ${tokens.map(t => `<tr><td>${t.id}</td><td class="tibetan">${escapeHtml(t.text)}</td>
+      <td><span class="pos-badge ${posClass(t.pos)}">${escapeHtml(t.pos)} · ${escapeHtml(posLabel(t.pos))}</span></td>
+      <td>${escapeHtml(t.note || "规则判定")}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+
+function renderSummary(stats){
+  const top = Object.entries(stats.counts).sort((a, b) => b[1] - a[1]).slice(0, 5)
+    .map(([pos, c]) => `<span class="pos-badge ${posClass(pos)}">${escapeHtml(pos)} · ${escapeHtml(posLabel(pos))} × ${c}</span>`).join(" ");
+  document.getElementById("summary").innerHTML = `
+    <div class="stat"><strong>${stats.total}</strong><span>词元总数</span></div>
+    <div class="stat"><strong>${stats.sentences}</strong><span>句子数</span></div>
+    <div class="stat"><strong>${stats.posCount}</strong><span>词性类别</span></div>
+    <div class="stat wide"><span style="display:block;margin-bottom:8px;font-size:12px;color:var(--muted)">高频词性</span>${top || "—"}</div>`;
+}
+
+function refreshUI(){
+  if (!lastResult) {
+    document.getElementById("summary").innerHTML = "";
+    document.getElementById("visualArea").innerHTML = `<div class="empty">等待输入标注...</div>`;
+    document.getElementById("tableArea").innerHTML = ""; return;
+  }
+  renderSummary(lastResult.stats);
+  const view = currentView, tokens = lastResult.tokens;
+  let html = "";
+  if (view === "flow") html = renderFlow(tokens);
+  else if (view === "hierarchy") html = renderHierarchy(tokens);
+  else if (view === "pyramid") html = renderPyramid(tokens);
+  else html = renderList(tokens);
+  document.getElementById("visualArea").innerHTML = html;
+  document.getElementById("tableArea").innerHTML = renderTable(tokens);
+}
+
+/* =========================================================
+   七、交互事件
+   ========================================================= */
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+document.getElementById("themeToggle").addEventListener("click", () => {
+  document.body.classList.toggle("dark-mode");
+  showToast(document.body.classList.contains("dark-mode") ? "已切换至暗色模式" : "已切换至明亮模式");
+});
+
+let patternOn = true;
+document.getElementById("patternToggle").addEventListener("click", () => {
+  patternOn = !patternOn;
+  document.documentElement.style.setProperty('--pattern-opacity', patternOn ? (document.body.classList.contains('dark-mode') ? '0.02' : '0.04') : '0');
+  showToast(patternOn ? "已开启背景暗纹" : "已关闭背景暗纹");
+});
+
+document.getElementById("submitBtn").addEventListener("click", () => {
+  const text = document.getElementById("inputText").value.trim();
+  if (!text) { showToast("请输入文本后再提交"); return; }
+  lastResult = annotateText(text); refreshUI(); showToast("标注完成");
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  document.getElementById("inputText").value = ""; lastResult = null; refreshUI(); showToast("已清空内容");
+});
+
+document.querySelectorAll("[data-sample]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.getElementById("inputText").value = btn.dataset.sample;
+    lastResult = annotateText(btn.dataset.sample); refreshUI(); showToast("已载入示例");
+  });
+});
+
+document.querySelectorAll("#viewTabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#viewTabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); currentView = btn.dataset.view; refreshUI();
+  });
+});
+
+/* =========================================================
+   八、通用密码弹窗
+   ========================================================= */
+const pwdModal = document.getElementById("pwdModal");
+const pwdInput = document.getElementById("pwdInput");
+const pwdError = document.getElementById("pwdError");
+const pwdHint = document.getElementById("pwdHint");
+let pwdCallback = null;
+
+function askPassword(cb, hint) {
+  pwdCallback = typeof cb === "function" ? cb : null;
+  pwdInput.value = "";
+  pwdError.textContent = "";
+  pwdHint.textContent = hint || "请输入访问密码。";
+  pwdModal.classList.add("open");
+  setTimeout(() => pwdInput.focus(), 50);
+}
+
+function closePwd() {
+  pwdModal.classList.remove("open");
+  pwdCallback = null;
+}
+
+document.getElementById("pwdCancel").addEventListener("click", closePwd);
+document.getElementById("pwdMask").addEventListener("click", closePwd);
+document.getElementById("pwdSubmit").addEventListener("click", () => {
+  if (pwdInput.value === ADMIN_PASSWORD) {
+    const cb = pwdCallback;
+    closePwd();
+    if (cb) cb();
+  } else {
+    pwdError.textContent = "密码不正确";
+    pwdInput.select();
+  }
+});
+pwdInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("pwdSubmit").click();
+});
+
+/* =========================================================
+   九、规则管理端
+   ========================================================= */
+const DEFAULT_RULE_TABS = [
+  { key: "all", label: "总览与分词原则" },
+  { key: "lexicon", label: "词类判定总则" },
+  { key: "noun", label: "名词 n" },
+  { key: "verb", label: "动词 v" },
+  { key: "adj", label: "形容词 a" },
+  { key: "pron", label: "代词 r" },
+  { key: "num", label: "数词/数量词 m" },
+  { key: "quant", label: "量词 q" },
+  { key: "adv", label: "副词 d" },
+  { key: "conj", label: "连词 c" },
+  { key: "particle", label: "助词 u" },
+  { key: "punct", label: "标点 p" },
+  { key: "fw", label: "外来词 fw" },
+  { key: "onoma", label: "拟声词 o" },
+  { key: "state", label: "状态词 z" },
+  { key: "interj", label: "感叹词 e" },
+  { key: "suffix", label: "后缀处理" },
+  { key: "ambiguity", label: "兼类消歧" }
+];
+
+const DEFAULT_RULES_DOC = {
+  all: [
+    { title: "分词与标注原则", items: [
+      "标注单位 = 分词单位：以语义完整、结构稳定的词为标注单位，避免过碎。",
+      "་ 只是音节分隔符，不是词边界，词内保留 ་，也不单独标注 ་。",
+      "连续藏文字符（不含标点）作为一个 chunk 进入分词引擎处理。",
+      "标点、数字、外来字母按独立单元切分并标注。",
+      "歧义优先级：句法功能 > 形态后缀 > 词典义项。"
+    ]},
+    { title: "标注管线", items: [
+      "Step 1：按标点/空白/数字/外来字符切分 chunk。",
+      "Step 2：每个藏文 chunk 按 ་ 切出音节，逐音节 guessPOS 初判。",
+      "Step 3：查 KNOWN_WORDS 词典，按最长音节数优先合并已知复合词。",
+      "Step 4：连续单音节名词合并（三个连名时前两个合并，第三个独立）。",
+      "Step 5：applyContextRules 处理格助词、后缀、兼类、连续助词等。",
+      "Step 6：统计词性频次，按句子序号分组渲染。"
+    ]}
+  ],
+  lexicon: [
+    { title: "15 类词性标签", items: [
+      "n  名词 | v  动词 | a  形容词 | r  代词 | m  数词/数量词",
+      "q  量词 | c  连词 | u  助词 | p  标点 | fw 外来词",
+      "o  拟声词 | nv 动名词 | d  副词 | z  状态词 | e  感叹词"
+    ]},
+    { title: "guessPOS 判定顺序", items: [
+      "1) 词典 LEXICON 精确命中 → 直接返回。",
+      "2) 格助词集合 CASE_PARTICLES → u。",
+      "3) 连词集合 CONJ（དང་ཡང་གལ་སྲིད）→ c。",
+      "4) 代词集合 PRONOUNS → r。",
+      "5) 以 པ / པོ / མ / མོ 结尾 → n。",
+      "6) 以 བ / བོ / ས 结尾 → v。",
+      "7) 兜底 → n。"
+    ]},
+    { title: "上下文规则顺序", items: [
+      "动词 + 名词 → 合并为名词（如 སློབ + མ → སློབ་མ）。",
+      "后缀并入前词（པ/པོ/བ/བོ/མ/མོ）→ 词性随前词。",
+      "格助词独立标注 u；连续格助词转名词避免 u+u。",
+      "兼类词（ལས/ཞིང/རང/ཚོ/མོ/མཁན）按前词词性消歧。"
+    ]}
+  ],
+  noun: [
+    { title: "名词判定与合并", items: [
+      "以 པ/པོ/མ/མོ 结尾的未知词默认判为名词。",
+      "词典中明确的复合名词直接合并：སངས་རྒྱས、སློབ་མ、བཀྲ་ཤིས、བདེ་ལེགས、དེ་རིང、སང་ཉིན。",
+      "连续三个单音节名词：前两个合并，第三个独立（mergeAdjacentNouns）。",
+      "连续两个单音节名词：合并为一个词。",
+      "名词后接属格 ཀྱི/གྱི/གི/འི/ཡི 时，属格单独标 u。",
+      "名词后接作格 ཀྱིས/གིས/ས 时，作格单独标 u。"
+    ]},
+    { title: "名词 + 数量词", items: [
+      "名词 + ཞིག/ཤིག 时切开：སློབ་མ་ཞིག → སློབ་མ (n) + ཞིག (m)。",
+      "名词 + མང་པོ（许多）：མང་པོ 标 m，与名词切开。"
+    ]},
+    { title: "禁止合并的边界情况", items: [
+      "EXCLUDE_FROM_NOUN_MERGE 集合内的音节不参与连名合并：包括各种后缀格助词形式（པར/བར/པའི/བའི/མའི/པོས/བོས/མས/པས/བས）、ངའི/ངས/དེའི/དེས/མིའི/མིས、མོའི/མོས/ཚོའི/ཚོས，以及 རང、མཁན、ཚོ。",
+      "后接 ལས 且 ལས 后面不是单音节名词时，不把 ལས 并入前名词。"
+    ]}
+  ],
+  verb: [
+    { title: "动词判定", items: [
+      "以 བ/བོ/ས 结尾的未知词默认判为动词。",
+      "词典中明确动词：ཡིན、རེད、མིན、ཡོད、མེད、འདུག、མཆིས、བྱེད、འགྲོ、ཡོང、བཤད、ཉོ、འཚོང。",
+      "判断动词：ཡིན、རེད、མིན、ཡོད、མེད、འདུག、མཆིས。",
+      "否定判断：མ + རེད 合并为动词。"
+    ]},
+    { title: "动词 + 名词合并", items: [
+      "动词后紧跟名词：合并为一个名词单位。",
+      "示例：སློབ（v）+ མ（n）→ སློབ་མ（n，学生）。",
+      "合并后 note 标记“动词+名词合并为名词”。"
+    ]},
+    { title: "动词 + མཁན", items: [
+      "动词后接 མཁན → 合并为名词（动名词化）。",
+      "示例：སློབ + མཁན → སློབ་མཁན（学生/学者）。"
+    ]}
+  ],
+  adj: [
+    { title: "形容词判定", items: [
+      "词典中明确形容词：དཀར（白）、ནག（黑）、ཆེ（大）、ཆུང（小）、བཟང（好）、ངན（坏）、གསར（新）、རྙིང（旧）、རིང（长）。",
+      "颜色/性状类单音节词优先判形容词。"
+    ]},
+    { title: "形容词 + པ/བ", items: [
+      "形容词后接 པ/བ 合并，词性保持 a。",
+      "示例：རིང + པ → རིང་པ（长的），རིང + བ → རིང་བ（长的）。",
+      "joined 结果等于 རིང་པ 或 རིང་བ 时强制标 a。"
+    ]}
+  ],
+  pron: [
+    { title: "代词分类", items: [
+      "人称代词：ང（我）、ཁྱོད/ཁྱེད（你）、ཁོ/ཁོང（他）、མོ（她）、ང་ཚོ（我们）。",
+      "指示代词：འདི（这）、དེ（那）。",
+      "疑问代词：ཅི（什么）、སུ（谁）、གང（哪个）。",
+      "反身代词：རང（自己）、བདག、ཉིད。",
+      "泛指代词：ཀུན（一切）、གཞན（其他）、ཕལ（一般）。"
+    ]},
+    { title: "代词 + 后缀", items: [
+      "代词 + ཚོ → 复数代词（如 ང + ཚོ → ང་ཚོ）。",
+      "代词 + རང → 合并保持 r。",
+      "代词 + གིས/ས 等 → 用 EXACT_SPLITS 切开：ངའི→ང(r)+འི(u)，ངས→ང(r)+ས(u)，དེའི/དེས 同理。"
+    ]}
+  ],
+  num: [
+    { title: "基数词", items: [
+      "个位：གཅིག、གཉིས、གསུམ、བཞི、ལྔ、དྲུག、བདུན、བརྒྱད、དགུ。",
+      "十位：བཅུ、ཉི་ཤུ、སུམ་ཅུ、བཞི་བཅུ 等。",
+      "百/千/万：བརྒྱ、སྟོང、འབུམ。",
+      "不定数量：མང་པོ（许多）、ཉུང་ཉུང（少许）→ 标 m。"
+    ]},
+    { title: "数量词切分", items: [
+      "名词 + ཞིག/ཤིག → 名词与数量词切开。",
+      "示例：སློབ་མ་ཞིག → སློབ་མ (n) + ཞིག (m)。",
+      "阿拉伯数字与藏文数字统一标 m。"
+    ]}
+  ],
+  quant: [
+    { title: "量词说明", items: [
+      "藏文量词较少，常用 གང（每个）、རེ（每）等。",
+      "量词与数词组合时按数量词 m 处理，或按上下文归入短语。",
+      "当前引擎对量词采用宽松策略，优先归入 m。"
+    ]}
+  ],
+  adv: [
+    { title: "程度副词", items: [
+      "ཧ་ཅང（非常）、ཤིན་ཏུ（极其）、རབ་ཏུ（极为）。",
+      "ལྷག་པར་དུ（特别是）、ཅུང་ཟད（稍微）。",
+      "རྩ་བ་ནས（根本）、གཏན་དུ（绝对）、གང་ལྟར（无论如何）。"
+    ]},
+    { title: "时间副词", items: [
+      "ཡང་ཡང（经常）、རེ་ཞིག（暂时）、དར་ཅིག（刚刚）。",
+      "རྒྱུན་དུ（经常）、རྟག་དུ（永久）、མུ་མཐུད་དུ（不断）、རིམ་བཞིན་དུ（逐渐）。"
+    ]},
+    { title: "范围/方式/语气副词", items: [
+      "范围：ཚང་མ（全部）、ཐམས་ཅད（一切）、ཡོངས་སུ（完全）、མཉམ་དུ（共同）。",
+      "方式：ཅིག་ཅར（立刻）、ལྷན་ཅིག（一起）。",
+      "语气：ངེས་པར་དུ（一定）。"
+    ]}
+  ],
+  conj: [
+    { title: "常用连词", items: [
+      "དང（和/与）、ཡང（也）。",
+      "གལ（若）、སྲིད（若）。",
+      "ཀྱང（虽/也）、འོན（但）。"
+    ]},
+    { title: "连词与助词区分", items: [
+      "དང 作连词时标 c；作工具格助词时按上下文单独处理。",
+      "CONJ 集合优先于其他推断。"
+    ]}
+  ],
+  particle: [
+    { title: "属格助词", items: ["ཀྱི、གྱི、གི、འི、ཡི → u。"] },
+    { title: "作格助词", items: ["ཀྱིས、གིས、ས → u。"] },
+    { title: "向格/位格助词", items: ["ལ、ར（向格）→ u；ན、ཏུ、དུ、སུ（位格）→ u。"] },
+    { title: "从格助词", items: ["ནས、ལས → u（ལས 需先做兼类消歧）。"] },
+    { title: "主题/名词化", items: ["ནི（主题）→ u；པ（名词化）→ u。"] },
+    { title: "结构助词", items: ["ཞིང、ཏེ → u（ཞིང 后接助词时可转 n）。"] },
+    { title: "连续格助词消歧", items: [
+      "若连续出现两个 u，第二个自动转 n，避免 u+u 非法组合。"
+    ]}
+  ],
+  punct: [
+    { title: "标点符号", items: [
+      "藏文句号：།、༎ → p。",
+      "分句/起首符号：༄༅、༆、༇、༈、༉、༊ → p。",
+      "常见西文标点：.,!?;:()[]{}“”‘’—…· → p。",
+      "标点独立成 token，句子计数遇到 ། 或 ༎ 时 +1。"
+    ]}
+  ],
+  fw: [
+    { title: "外来词", items: [
+      "非藏文字符、拉丁字母、混排字符 → fw。",
+      "外来词独立成 token，不参与藏文合并规则。"
+    ]}
+  ],
+  onoma: [
+    { title: "拟声词", items: [
+      "叠音拟声：སང་སང、དི་རི་རི → o。",
+      "词典 KNOWN_WORDS 中已登记。"
+    ]}
+  ],
+  state: [
+    { title: "状态词", items: [
+      "三音节叠音状态词：ནག་གྲོར་གྲོར（黑乎乎）→ z。",
+      "ལྷམ་མེར་མེར（亮晶晶）、འཇམ་ཐིང་ཐིང（软绵绵）→ z。",
+      "词典中已登记，最长音节数优先匹配。"
+    ]}
+  ],
+  interj: [
+    { title: "感叹词", items: [
+      "ཀེ་མ（哎呀）、ཨེ་མ་ཧོ → e。",
+      "词典中已登记。"
+    ]}
+  ],
+  suffix: [
+    { title: "后缀并入规则", items: [
+      "单独的 པ/པོ/བ/བོ 并入前词，词性随前词。",
+      "单独的 མ/མོ 并入前名词；若前词不是名词，则 མོ 按代词 r 处理。",
+      "མཁན 前接动词或名词 → 合并为 n；否则单独 n。",
+      "རང 前接代词 → r；前接名词 → n。",
+      "ཚོ 前接代词 → r（复数）；否则单独 n。"
+    ]},
+    { title: "后缀 + 格助词组合（SUFFIX_MAP）", items: [
+      "པར → པ(n/u) + ར(u)；བར → བ + ར。",
+      "པའི → པ + འི；བའི → བ + འི；མའི → མ + འི。",
+      "པོས → པོ + ས；བོས → བོ + ས；མས → མ + ས；པས → པ + ས；བས → བ + ས。",
+      "处理后前缀并入前词，格助词单独 u。"
+    ]},
+    { title: "精确切分（EXACT_SPLITS）", items: [
+      "ངའི → ང(r) + འི(u)；ངས → ང(r) + ས(u)。",
+      "དེའི → དེ(r) + འི(u)；དེས → དེ(r) + ས(u)。",
+      "མིའི → མི(n) + འི(u)；མིས → མི(n) + ས(u)。",
+      "ཚོའི / ཚོས / མོའི / མོས 按上下文将 ཚོ/མོ 并入前词后，再标格助词。"
+    ]}
+  ],
+  ambiguity: [
+    { title: "ལས 兼类消歧", items: [
+      "前词为合并名词（音节数 > 1）→ ལས 判为动词 v（做/作）。",
+      "前词为 n / r / nv → ལས 判为从格助词 u。",
+      "其他情况 → ལས 判为名词 n（工作/业）。"
+    ]},
+    { title: "ཞིང 兼类消歧", items: [
+      "后接格助词或后缀（པ/པོ/བ/བོ）→ 名词 n（田地）。",
+      "否则 → 结构助词 u（并且/而）。"
+    ]},
+    { title: "连续格助词", items: [
+      "连续两个 u：第二个改判 n，note 记为“连续格助词，转为名词”。",
+      "后缀 པ/པོ/བ/བོ 遇前词已是 u 时：将合并后的单位改判 n，避免 u+u。"
+    ]},
+    { title: "动词 vs 名词", items: [
+      "སློབ 单独 → v；སློབ + མ → 合并名词 སློབ་མ。",
+      "བར/པར 后接格助词 → 名词化处理为 n。"
+    ]}
+  ]
+};
+
+let RULE_TABS = DEFAULT_RULE_TABS.map(t => ({ ...t }));
+let RULES_DOC = JSON.parse(JSON.stringify(DEFAULT_RULES_DOC));
+let currentRuleTab = "all";
+
+(function loadRulesData() {
+  const stored = loadStored(LS_KEYS.rules);
+  if (stored && Array.isArray(stored.tabs) && stored.tabs.length && stored.doc && typeof stored.doc === "object") {
+    const tabs = stored.tabs
+      .filter(t => t && typeof t.key === "string" && t.key && typeof t.label === "string")
+      .map(t => ({ key: t.key, label: t.label }));
+    if (tabs.length) {
+      RULE_TABS = tabs;
+      RULES_DOC = {};
+      RULE_TABS.forEach(t => {
+        const arr = stored.doc[t.key];
+        RULES_DOC[t.key] = Array.isArray(arr) ? arr.map(normalizeSection).filter(Boolean) : [];
+      });
+      if (!RULE_TABS.some(t => t.key === currentRuleTab)) currentRuleTab = RULE_TABS[0].key;
+    }
+  }
+})();
+
+function persistRules() {
+  saveStored(LS_KEYS.rules, { tabs: RULE_TABS, doc: RULES_DOC });
+}
+
+const ruleModal = document.getElementById("ruleModal");
+
+document.getElementById("openRules").addEventListener("click", (e) => {
+  e.preventDefault();
+  if (ruleUnlocked) {
+    openRulePanel();
+  } else {
+    askPassword(() => {
+      ruleUnlocked = true;
+      openRulePanel();
+    }, "请输入管理密码以进入规则管理。");
+  }
+});
+
+function openRulePanel() {
+  ruleModal.classList.add("open");
+  if (!RULE_TABS.some(t => t.key === currentRuleTab)) {
+    currentRuleTab = RULE_TABS[0] ? RULE_TABS[0].key : "all";
+  }
+  renderRuleSide(currentRuleTab);
+  renderRuleBody(currentRuleTab);
+}
+
+function renderRuleSide(activeKey) {
+  const side = document.getElementById("ruleSide");
+  side.innerHTML = RULE_TABS.map(t =>
+    `<button data-rtab="${escapeHtml(t.key)}" class="${t.key === activeKey ? 'active' : ''}">${escapeHtml(t.label)}</button>`
+  ).join("") +
+  `<button data-rtab="__add" style="color:var(--gold);border-top:1px dashed var(--line);margin-top:8px;">➕ 添加分类</button>`;
+  side.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.rtab;
+      if (key === "__add") { startAddRuleTab(); return; }
+      currentRuleTab = key;
+      renderRuleSide(key);
+      renderRuleBody(key);
+    });
+  });
+}
+
+function renderRuleBody(tabKey) {
+  const body = document.getElementById("ruleBody");
+  const data = RULES_DOC[tabKey] || [];
+  const tabLabel = (RULE_TABS.find(t => t.key === tabKey) || {}).label || tabKey;
+  body.innerHTML = `
+    <div class="rule-toolbar">
+      <div>
+        <strong style="font-size:16px;">${escapeHtml(tabLabel)}</strong>
+        <span style="color:var(--muted);font-size:12px;margin-left:8px;">已通过管理验证，可修改和添加规则</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="ruleEditBtn" style="padding:6px 14px;font-size:12px;">✏️ 编辑此分类</button>
+        <button class="btn" id="ruleResetBtn" style="padding:6px 14px;font-size:12px;color:var(--red);border-color:var(--red);">恢复默认规则</button>
+      </div>
+    </div>
+    <div id="ruleSections"></div>
+  `;
+  const secWrap = document.getElementById("ruleSections");
+  if (!data.length) {
+    secWrap.innerHTML = `<div class="empty">该分类暂无规则，点击“编辑此分类”添加。</div>`;
+  } else {
+    secWrap.innerHTML = data.map((sec, idx) => `
+      <div class="rule-section"><h3>${idx + 1}. ${escapeHtml(sec.title)}</h3>
+        <ul>${sec.items.map(it => `<li>${escapeHtml(it)}</li>`).join("")}</ul>
+      </div>
+    `).join("");
+  }
+  document.getElementById("ruleEditBtn").addEventListener("click", () => enterRuleEdit(tabKey));
+  document.getElementById("ruleResetBtn").addEventListener("click", resetRules);
+}
+
+function enterRuleEdit(tabKey) {
+  const body = document.getElementById("ruleBody");
+  const tab = RULE_TABS.find(t => t.key === tabKey) || { key: tabKey, label: tabKey };
+  const data = RULES_DOC[tabKey] || [];
+  body.innerHTML = `
+    <div class="rule-edit">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:13px;color:var(--muted);">分类名称：</span>
+          <input id="ruleTabLabel" class="pwd-input" style="width:220px;" value="${escapeHtml(tab.label)}" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="ruleCancelEdit" style="padding:6px 14px;font-size:12px;">取消</button>
+          <button class="btn primary" id="ruleSaveEdit" style="padding:6px 14px;font-size:12px;">保存</button>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin:0 0 8px;">以 JSON 数组编辑该分类规则，可修改现有条目或添加新条目。格式：<code>[{"title":"规则标题","items":["条目1","条目2"]}]</code></p>
+      <textarea id="ruleEditArea" style="width:100%;height:calc(100vh - 430px);min-height:240px;font-family:monospace;font-size:13px;padding:12px;border-radius:8px;border:1px solid var(--gold);background:var(--bg);color:var(--ink);resize:vertical;">${escapeHtml(JSON.stringify(data, null, 2))}</textarea>
+      <div id="ruleEditError" style="min-height:20px;margin-top:8px;color:var(--red);font-size:12px;"></div>
+    </div>
+  `;
+  document.getElementById("ruleCancelEdit").addEventListener("click", () => renderRuleBody(tabKey));
+  document.getElementById("ruleSaveEdit").addEventListener("click", () => saveRuleEdit(tabKey));
+}
+
+function saveRuleEdit(tabKey) {
+  const label = document.getElementById("ruleTabLabel").value.trim();
+  const val = document.getElementById("ruleEditArea").value;
+  const errEl = document.getElementById("ruleEditError");
+  if (!label) { errEl.textContent = "分类名称不能为空"; return; }
+  let parsed;
+  try { parsed = JSON.parse(val); } catch (e) { errEl.textContent = "JSON 格式错误：" + e.message; return; }
+  if (!Array.isArray(parsed)) { errEl.textContent = "规则数据需为数组"; return; }
+  const sections = parsed.map(normalizeSection).filter(Boolean);
+  if (!sections.length) { errEl.textContent = "至少需要一条有效规则"; return; }
+  RULES_DOC[tabKey] = sections;
+  const tab = RULE_TABS.find(t => t.key === tabKey);
+  if (tab) tab.label = label;
+  persistRules();
+  renderRuleSide(tabKey);
+  renderRuleBody(tabKey);
+  showToast("✅ 规则已保存，下次打开仍然有效");
+}
+
+function startAddRuleTab() {
+  const body = document.getElementById("ruleBody");
+  body.innerHTML = `
+    <div class="rule-edit">
+      <h3 style="margin-top:0;">➕ 添加新的规则分类</h3>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <span style="font-size:13px;color:var(--muted);">分类名称：</span>
+        <input id="newRuleLabel" class="pwd-input" style="width:240px;" placeholder="例如：数量词规则" />
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin:0 0 8px;">初始内容（JSON 数组，创建后可继续编辑）：</p>
+      <textarea id="newRuleArea" style="width:100%;height:240px;font-family:monospace;font-size:13px;padding:12px;border-radius:8px;border:1px solid var(--gold);background:var(--bg);color:var(--ink);resize:vertical;">${escapeHtml(JSON.stringify([{ title: "新规则", items: ["请在此填写规则条目"] }], null, 2))}</textarea>
+      <div id="newRuleError" style="min-height:20px;margin-top:8px;color:var(--red);font-size:12px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+        <button class="btn" id="newRuleCancel" style="padding:6px 14px;font-size:12px;">取消</button>
+        <button class="btn primary" id="newRuleSave" style="padding:6px 14px;font-size:12px;">创建分类</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("newRuleCancel").addEventListener("click", () => {
+    renderRuleSide(currentRuleTab);
+    renderRuleBody(currentRuleTab);
+  });
+  document.getElementById("newRuleSave").addEventListener("click", () => {
+    const label = document.getElementById("newRuleLabel").value.trim();
+    const val = document.getElementById("newRuleArea").value;
+    const errEl = document.getElementById("newRuleError");
+    if (!label) { errEl.textContent = "分类名称不能为空"; return; }
+    let parsed;
+    try { parsed = JSON.parse(val); } catch (e) { errEl.textContent = "JSON 格式错误：" + e.message; return; }
+    if (!Array.isArray(parsed)) { errEl.textContent = "规则数据需为数组"; return; }
+    const sections = parsed.map(normalizeSection).filter(Boolean);
+    if (!sections.length) { errEl.textContent = "至少需要一条有效规则"; return; }
+    const key = "custom_" + Date.now().toString(36);
+    RULE_TABS.push({ key, label });
+    RULES_DOC[key] = sections;
+    currentRuleTab = key;
+    persistRules();
+    renderRuleSide(key);
+    renderRuleBody(key);
+    showToast("✅ 已添加新分类，下次打开仍然有效");
+  });
+}
+
+function resetRules() {
+  if (!confirm("确定要恢复为默认规则文档吗？自定义分类和修改内容将丢失。")) return;
+  RULE_TABS = DEFAULT_RULE_TABS.map(t => ({ ...t }));
+  RULES_DOC = JSON.parse(JSON.stringify(DEFAULT_RULES_DOC));
+  currentRuleTab = RULE_TABS[0].key;
+  persistRules();
+  renderRuleSide(currentRuleTab);
+  renderRuleBody(currentRuleTab);
+  showToast("已恢复默认规则");
+}
+
+document.getElementById("ruleModalClose").addEventListener("click", () => ruleModal.classList.remove("open"));
+document.getElementById("ruleModalMask").addEventListener("click", () => ruleModal.classList.remove("open"));
+
+/* =========================================================
+   十、知识总汇学习与测验模块
+   ========================================================= */
+function openLearnModal() {
+  document.getElementById("learnModal").classList.add("open");
+  if (learnTab === "edit") renderKnowEditor();
+  else renderLearnContent();
+}
+function closeLearnModal() {
+  document.getElementById("learnModal").classList.remove("open");
+}
+
+function renderLearnContent() {
+  const body = document.getElementById("learnBody");
+  if (learnTab === 'study') {
+    if (!DATA_SHES_BYA || !DATA_SHES_BYA.length) {
+      body.innerHTML = `<div class="empty">暂无知识条目，请点击右上角“修改/添加内容”进行添加。</div>`;
+      return;
+    }
+    body.innerHTML = `<div class="know-grid">${DATA_SHES_BYA.map(item => `
+      <div class="know-card">
+        <div class="know-head">
+          <div class="know-title-tib">${escapeHtml(item.tib || "")}</div>
+          <div class="know-title-cn">${escapeHtml(item.cn || "")}</div>
+        </div>
+        <div class="know-items">${(item.items || []).map(i => `<span>${escapeHtml(i)}</span>`).join('')}</div>
+      </div>
+    `).join('')}</div>`;
+  } else if (learnTab === 'quiz') {
+    renderQuiz();
+  }
+}
+
+function renderQuiz() {
+  const body = document.getElementById("learnBody");
+  if (!quizState.current) generateQuiz();
+  const q = quizState.current;
+  if (!q) {
+    body.innerHTML = '<div class="empty">暂无可测验的知识条目，请点击右上角“✏️ 修改/添加内容”。</div>';
+    return;
+  }
+  const letters = ["A", "B", "C", "D"];
+  body.innerHTML = `
+    <div class="quiz-container">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:18px;">
+        <span>第 ${quizState.total + 1} 题</span>
+        <span>已答对 ${quizState.score} 题</span>
+      </div>
+      <div class="quiz-question">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">下面哪一组属于「${escapeHtml(q.cn)}」？</div>
+        <div class="q-tib">${escapeHtml(q.tib)}</div>
+      </div>
+      <div class="quiz-options" id="quizOptions">
+        ${q.options.map((opt, i) => `
+          <button class="quiz-opt" data-idx="${i}">
+            <span class="opt-key">${letters[i] || i + 1}</span>
+            <span class="tibetan">${escapeHtml(opt.join(" "))}</span>
+          </button>`).join("")}
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-footer">
+        <button class="btn primary" id="quizNext" style="display:none;">下一题 →</button>
+      </div>
+    </div>`;
+
+  const optWrap = document.getElementById("quizOptions");
+  const feedback = document.getElementById("quizFeedback");
+  const nextBtn = document.getElementById("quizNext");
+
+  optWrap.querySelectorAll(".quiz-opt").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (quizState.answered) return;
+      quizState.answered = true;
+      const picked = Number(btn.dataset.idx);
+      optWrap.querySelectorAll(".quiz-opt").forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.answerIndex) b.classList.add("correct");
+        else if (i === picked) b.classList.add("wrong");
+      });
+      if (picked === q.answerIndex) {
+        quizState.score++;
+        feedback.textContent = "✔ 回答正确";
+        feedback.className = "quiz-feedback success";
+      } else {
+        feedback.textContent = "✘ 回答错误，正确答案已高亮";
+        feedback.className = "quiz-feedback error";
+      }
+      quizState.total++;
+      nextBtn.style.display = "inline-flex";
+    });
+  });
+
+  nextBtn.addEventListener("click", () => {
+    quizState.current = null;
+    quizState.answered = false;
+    renderQuiz();
+  });
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generateQuiz() {
+  const pool = (DATA_SHES_BYA || []).filter(x => Array.isArray(x.items) && x.items.length);
+  if (!pool.length) { quizState.current = null; return; }
+
+  const keyOf = (x) => x.items.join("\u0000");
+  const target = pool[Math.floor(Math.random() * pool.length)];
+
+  const candidates = pool
+    .filter(x => x.id !== target.id)
+    .sort((a, b) => Math.abs(a.items.length - target.items.length) - Math.abs(b.items.length - target.items.length));
+
+  const used = new Set([keyOf(target)]);
+  const distractors = [];
+  let guard = 0;
+  while (distractors.length < 3 && guard++ < 300) {
+    const cand = candidates[Math.floor(Math.random() * Math.min(candidates.length, 12))] || candidates[0];
+    if (!cand) break;
+    if (used.has(keyOf(cand))) continue;
+    used.add(keyOf(cand));
+    distractors.push(cand.items.slice());
+  }
+
+  const options = shuffle([target.items.slice(), ...distractors]);
+  const answerIndex = options.findIndex(o => o.join("\u0000") === keyOf(target));
+  quizState.current = { tib: target.tib, cn: target.cn, options, answerIndex };
+}
+
+/* ===== 知识总汇编辑器 ===== */
+function renderKnowEditor() {
+  const body = document.getElementById("learnBody");
+  body.innerHTML = `
+    <div style="max-width:920px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <p style="margin:0;color:var(--muted);font-size:13px;">直接修改下方内容；“条目”中多个词用空格或换行分隔。保存后写入浏览器本地存储。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="knowAddRow" style="padding:6px 14px;font-size:12px;">➕ 添加一条</button>
+          <button class="btn" id="knowReset" style="padding:6px 14px;font-size:12px;color:var(--red);border-color:var(--red);">恢复默认</button>
+          <button class="btn primary" id="knowSave" style="padding:6px 14px;font-size:12px;">💾 保存</button>
+        </div>
+      </div>
+      <div class="know-edit-list" id="knowEditList"></div>
+      <div id="knowEditError" style="min-height:20px;margin-top:8px;color:var(--red);font-size:12px;"></div>
+    </div>`;
+
+  fillKnowRows(DATA_SHES_BYA);
+
+  document.getElementById("knowAddRow").addEventListener("click", () => {
+    const wrap = document.getElementById("knowEditList");
+    appendKnowRow(wrap, { tib: "", cn: "", items: [] });
+  });
+  document.getElementById("knowReset").addEventListener("click", () => {
+    if (!confirm("确定恢复为默认知识总汇吗？当前修改将丢失。")) return;
+    DATA_SHES_BYA = JSON.parse(JSON.stringify(DEFAULT_SHES_BYA));
+    saveStored(LS_KEYS.know, DATA_SHES_BYA);
+    quizState.current = null;
+    fillKnowRows(DATA_SHES_BYA);
+    showToast("已恢复默认知识总汇");
+  });
+  document.getElementById("knowSave").addEventListener("click", saveKnowEditor);
+}
+
+function fillKnowRows(list) {
+  const wrap = document.getElementById("knowEditList");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  const data = (Array.isArray(list) && list.length) ? list : [{ tib: "", cn: "", items: [] }];
+  data.forEach(item => appendKnowRow(wrap, item));
+  renumberKnowRows();
+}
+
+function appendKnowRow(wrap, item) {
+  const row = document.createElement("div");
+  row.className = "know-edit-row";
+  row.innerHTML = `
+    <div class="know-edit-head">
+      <span class="know-edit-num"></span>
+      <input class="pwd-input k-tib tibetan" placeholder="藏文名称，如 དཀར་གསུམ" value="${escapeHtml(item.tib || "")}" />
+      <input class="pwd-input k-cn" placeholder="中文，如 三白" value="${escapeHtml(item.cn || "")}" />
+      <button class="btn k-del" style="padding:4px 12px;font-size:12px;color:var(--red);border-color:var(--red);">删除</button>
+    </div>
+    <textarea class="pwd-input k-items" placeholder="条目，用空格或换行分隔：ཞོ་ འོ་མ་ མར་">${escapeHtml((item.items || []).join(" "))}</textarea>`;
+  row.querySelector(".k-del").addEventListener("click", () => {
+    row.remove();
+    if (!document.querySelectorAll("#knowEditList .know-edit-row").length) {
+      appendKnowRow(document.getElementById("knowEditList"), { tib: "", cn: "", items: [] });
+    }
+    renumberKnowRows();
+  });
+  wrap.appendChild(row);
+  renumberKnowRows();
+}
+
+function renumberKnowRows() {
+  document.querySelectorAll("#knowEditList .know-edit-num").forEach((el, i) => {
+    el.textContent = i + 1;
+  });
+}
+
+function saveKnowEditor() {
+  const errEl = document.getElementById("knowEditError");
+  errEl.textContent = "";
+  const rows = [...document.querySelectorAll("#knowEditList .know-edit-row")];
+  const data = [];
+  rows.forEach((row, i) => {
+    const tib = row.querySelector(".k-tib").value.trim();
+    const cn = row.querySelector(".k-cn").value.trim();
+    const items = row.querySelector(".k-items").value
+      .split(/\s+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    if (!tib && !cn && !items.length) return;
+    data.push({ id: i + 1, tib, cn, items });
+  });
+  if (!data.length) { errEl.textContent = "至少需要保留一条知识条目"; return; }
+
+  DATA_SHES_BYA = data;
+  saveStored(LS_KEYS.know, DATA_SHES_BYA);
+  quizState.current = null;
+  quizState.answered = false;
+  showToast("✅ 知识总汇已保存");
+  learnTab = "study";
+  syncLearnTabs();
+  renderLearnContent();
+}
+
+/* ===== 事件绑定 ===== */
+document.getElementById("openLearn").addEventListener("click", openLearnModal);
+document.getElementById("learnClose").addEventListener("click", closeLearnModal);
+document.getElementById("learnMask").addEventListener("click", closeLearnModal);
+
+document.querySelectorAll("#learnTabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    learnTab = btn.dataset.tab;
+    syncLearnTabs();
+    renderLearnContent();
+  });
+});
+
+document.getElementById("btnEditKnow").addEventListener("click", () => {
+  learnTab = "edit";
+  syncLearnTabs();
+  renderKnowEditor();
+});
+
+function syncLearnTabs() {
+  document.querySelectorAll("#learnTabs button").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === learnTab);
+  });
+}
+
+/* 初始化 */
+refreshUI();
+</script>
+</body>
+</html>
